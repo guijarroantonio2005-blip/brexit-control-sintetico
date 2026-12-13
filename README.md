@@ -1,7 +1,7 @@
 # Brexit: control sintético
 
 ## Pregunta
-¿Qué habría pasado con la economía del Reino Unido sin el Brexit?
+¿Cuál ha sido el efecto del Brexit en el PIB de Reino Unido?
 
 ## Método
 Control sintético (Abadie et al.).
