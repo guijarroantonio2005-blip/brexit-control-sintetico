@@ -10,7 +10,7 @@ pib_real = datos[
     (datos['PRICE_BASE'] == 'L')
 ][['Reference area', 'TIME_PERIOD', 'OBS_VALUE']]
 
-# Calculemos el PIB per cápita, para ello debemos de dividir el PIB entre la pobalción, limpiemos los datos de la población
+# Calculemos el PIB per cápita, para ello debemos de dividir el PIB entre la población, limpiemos los datos de la población
 
 pob = poblacion[['Reference area', 'TIME_PERIOD', 'OBS_VALUE']]
 pob_ordenado =  pob.sort_values(by='Reference area')
@@ -39,5 +39,94 @@ df_unido['indice_pib_pc'] = (
 ) * 100
 
 # Ya tenemos el pib per capita expresado en moneda local.
-# Ahora vamos a añadir en nuestro data frame los datos de apertura comercial (Imports + Exports) / 100, inversión (gross capital formation) y inflación
+# Ahora vamos a añadir en nuestro data frame los datos de apertura comercial ((Imports + Exports) / PIB) * 100, inversión (gross capital formation) e inflación
 # Para la inflacion (PIB PRECIO CORRIENTES / PIB VOLUMENES ENCADENADOS) * 100
+
+inversion = datos[
+    (datos['Transaction'] == 'Gross capital formation') &
+    (datos['PRICE_BASE'] == 'L')
+][['Reference area', 'TIME_PERIOD', 'OBS_VALUE']].rename(columns={'OBS_VALUE' : 'inversion'})
+
+df_unido = pd.merge(df_unido, inversion, on=['Reference area', 'TIME_PERIOD'], how='inner')
+
+importacion = datos[
+    (datos['Transaction'] == 'Imports of goods and services') &
+    (datos['PRICE_BASE'] == 'L')
+][['Reference area', 'TIME_PERIOD', 'OBS_VALUE']].rename(columns={'OBS_VALUE':'importacion'})
+
+exportacion = datos[
+    (datos['Transaction'] == 'Exports of goods and services') &
+    (datos['PRICE_BASE'] == 'L')
+][['Reference area', 'TIME_PERIOD', 'OBS_VALUE']].rename(columns={'OBS_VALUE':'exportacion'})
+
+comercio = pd.merge(
+    importacion, 
+    exportacion, 
+    on=['Reference area', 'TIME_PERIOD'], 
+    how='inner'
+)
+
+comercio = pd.merge(
+    comercio,
+    df_unido[['Reference area', 'TIME_PERIOD', 'OBS_VALUE_pib']],
+    on=['Reference area', 'TIME_PERIOD'],
+    how='inner'
+)
+
+comercio['apertura_comercial'] = (comercio['importacion'] + comercio['exportacion']) / comercio['OBS_VALUE_pib'] * 100
+
+df_unido = pd.merge(
+    comercio,
+    df_unido,
+    on=['Reference area', 'TIME_PERIOD'],
+    how='inner'
+)
+
+conteo = df_unido['Reference area'].value_counts()
+
+# Ver países con un número distinto de 100
+print(conteo[conteo != 100])
+
+# Vamos a eliminar Chile de nuestro data set
+
+df_unido = df_unido[df_unido['Reference area'] != 'Chile']
+
+print(df_unido['Reference area'].value_counts().unique())
+
+# Por último vamos a computar el deflactor del PIB
+
+pib_nominal = datos[
+    (datos['Transaction'] == 'Gross domestic product') &
+    (datos['PRICE_BASE'] == 'V')
+][['Reference area', 'TIME_PERIOD', 'OBS_VALUE']].rename(columns={'OBS_VALUE':'pib_nominal'})
+
+pib = pd.merge(
+    pib_nominal,
+    pib_real,
+    on=['Reference area', 'TIME_PERIOD'],
+    how='inner'
+)
+
+pib['deflactor'] = pib['pib_nominal'] / pib['OBS_VALUE'] * 100
+
+df_unido = pd.merge(
+    df_unido,
+    pib[['Reference area', 'TIME_PERIOD', 'deflactor']],
+    on=['Reference area', 'TIME_PERIOD'],
+    how='inner'
+)
+
+print(f"Valores añadiendo deflactor: {df_unido['Reference area'].value_counts().unique()}")
+
+# Elegimos un año base 2000-Q1 = 100 para el deflactor
+
+base_def = (
+    df_unido[df_unido['TIME_PERIOD'] == '2000-Q1']
+    .set_index('Reference area')['deflactor']
+)
+df_unido['deflactor_base_2000'] = (
+    df_unido['deflactor'] / df_unido['Reference area'].map(base_def)
+) * 100
+
+df_unido = df_unido.drop(columns=['deflactor'])
+df_unido.to_csv('panel_ocde_limpio.csv', index=False)
