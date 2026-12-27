@@ -70,7 +70,7 @@ $$I_{j,t} = \frac{LCU_{j,t}}{LCU_{j,2000Q1}} \times 100$$
 
 Además, como variables socioeconómicas eligiremos tasa de inversión, apertura comercial (dividida respecto al PIB), y tasa de inflación. Abadie utiliza estos mismos indicadores macroeconómicos en su ejemplo de Alemania (Abadie, 2021).
 
-Para la inflación, calcularé el deflactor del PIB (PIB a precios corrientes entre PIB en volúmenes encadenados, por cien) y tomaré su variación interanual, promediada en el periodo de entrenamiento.
+Para la inflación, tomaré el deflactor del PIB (PIB a precios corrientes entre PIB en volúmenes encadenados, por cien) con base = 2000-Q1.
 
 **Diseño e inferencia:** (Por estimar)
 
