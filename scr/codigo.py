@@ -246,7 +246,8 @@ rmspe_val = np.sqrt(mspe_val)
 print(f"\nEntrenamiento (2000-2012) -> MSPE: {mspe_pre:.2f} | RMSPE: {rmspe_pre:.2f}")
 print(f"Validación (2013-2016Q2)  -> MSPE: {mspe_val:.2f} | RMSPE: {rmspe_val:.2f}")
 
-# 9. Gráfico final (base 2000-Q1 = 100)
+# 9. Gráfica
+
 Y1_full = (
     df_unido[df_unido['Reference area'] == 'United Kingdom']
     .sort_values('TIME_PERIOD')
@@ -269,6 +270,13 @@ fig, ax = plt.subplots(figsize=(11, 6))
 ax.plot(Y1_plot.index, Y1_plot.values, color='#1f77b4', linestyle='-', linewidth=2.2, label='Reino Unido (real)')
 ax.plot(Y_sint_plot.index, Y_sint_plot.values, color='#444444', linestyle='--', linewidth=2.0, label='Reino Unido sintético')
 
+
+inicio_val = '2013-Q1'
+fin_val = '2016-Q2'
+if inicio_val in Y1_plot.index and fin_val in Y1_plot.index:
+    ax.axvspan(inicio_val, fin_val, color='gray', alpha=0.2, zorder=0, label='Periodo de validación')
+
+
 if '2016-Q2' in Y1_plot.index:
     ax.axvline(x='2016-Q2', color='red', linestyle='-', linewidth=1.8, label='Referéndum Brexit (2016-Q2)')
 
@@ -279,7 +287,7 @@ ax.set_xticklabels(etiquetas_anios[::2])
 
 ax.set_ylabel('PIB per cápita (base 2016-Q2 = 100)', fontsize=11)
 ax.set_xlabel('Año', fontsize=11)
-ax.set_title('Impacto del Brexit en el PIB per cápita: Reino Unido vs. Control Sintético', fontsize=13, fontweight='bold')
+ax.set_title('Impacto del Brexit en el PIB per cápita: Reino Unido vs. Control Sintético (En validación)', fontsize=13, fontweight='bold')
 ax.legend(frameon=True, loc='upper left')
 ax.grid(axis='y', linestyle=':', alpha=0.6)
 

@@ -46,6 +46,13 @@
 
 **Contribución del autor:** El método de control sintético apunta a efectos causales del Brexit, pero no explica cuáles fueron los indicadores que afectaron a su caída.
 
+## Doudchenko y W. Imbens (2016): Balancing, Regression, Difference-in-differences and synthetic control methods: A synthesis
+
+**Referencia:** Nikolay Doudchenko and Guido W. Imbens, "Balancing, Regression, Difference-In-Differences and Synthetic Control Methods: A Synthesis," NBER Working Paper 22791 (2016), https://doi.org/10.3386/w22791.
+
+**Idea principal:** Unificar en un solo marco teórico matemático cuatro métodos de inferencia causal y propone una versión más flexible y general del SCM que usa regularización para evitar el sobre-ajuste.
+
+**Contribución del autor:** Suele haber muchos países/unidades de control ($N$) frente a pocos periodos pre-tratamiento ($T_0$), por lo que los pesos no son únicos o el modelo sobreajusta. Su solución es relajar las restricciones clásicas cuando convenga y añadir una función de penalización Elastic Net (que combina $L_1$ / Lasso y $L_2$ / Ridge) sobre los pesos, eligiendo los parámetros óptimos ($\lambda$ y $\alpha$) mediante validación cruzada.
 ## Aportaciones a mi modelo
 
 **Posibles distorsiones:**
